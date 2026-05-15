@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>genco — Alanya Gençlik Platformu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ─────────────────────────────────────────
+     AUTH SCREEN
+───────────────────────────────────────── -->
+<div id="auth-screen" class="screen active">
+
+  <!-- Animated Background -->
+  <div class="auth-bg">
+    <div class="blob b1"></div>
+    <div class="blob b2"></div>
+    <div class="blob b3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+
+  <div class="auth-container">
+    <!-- Logo -->
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <img id="brand-logo" src="logo.png" alt="genco logo" style="width:44px;height:44px;object-fit:contain;display:inline-block;vertical-align:middle;" onerror="this.style.display='none'" />
+        <span id="logo-fallback">⚡</span>
+      </div>
+      <div class="logo-text">genco</div>
+      <div class="logo-sub">Alanya Gençlik Platformu</div>
+    </div>
+
+    <!-- Type Selector (Login) -->
+    <div id="login-panel" class="auth-panel active">
+      <p class="auth-label">Hesabına giriş yap</p>
+
+      <div class="type-selector">
+        <button class="type-btn active" data-type="bireysel" onclick="selectType(this,'bireysel')">
+          <span class="type-icon">👤</span>
+          <span class="type-name">Bireysel</span>
+          <span class="type-desc">Genç kullanıcı</span>
+        </button>
+        <button class="type-btn" data-type="kurumsal" onclick="selectType(this,'kurumsal')">
+          <span class="type-icon">🏢</span>
+          <span class="type-name">Kurumsal</span>
+          <span class="type-desc">Admin paneli</span>
+        </button>
+      </div>
+
+      <div class="form-group">
+        <label>Kullanıcı adı veya E-posta</label>
+        <input type="text" id="login-identifier" placeholder="kullanici veya ornek@mail.com" />
+        <div class="input-error" id="login-err-identifier"></div>
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="login-pass" placeholder="••••••••" />
+        <div class="input-error" id="login-err-pass"></div>
+      </div>
+
+      <button class="btn-primary" onclick="handleLogin()">Giriş Yap</button>
+      <p class="auth-switch">Hesabın yok mu? <span onclick="showRegister()">Kayıt Ol</span></p>
+    </div>
+
+    <!-- Register Panel -->
+    <div id="register-panel" class="auth-panel">
+      <p class="auth-label">Yeni hesap oluştur</p>
+
+      <div class="form-group">
+        <label>Ad Soyad</label>
+        <input type="text" id="reg-name" placeholder="Adın Soyadın" />
+        <div class="input-error" id="err-name"></div>
+      </div>
+      <div class="form-group">
+        <label>E-posta</label>
+        <input type="email" id="reg-email" placeholder="ornek@mail.com" />
+        <div class="input-error" id="err-email"></div>
+      </div>
+      <div class="form-group">
+        <label>Kullanıcı Adı</label>
+        <input type="text" id="reg-username" placeholder="Kullanıcı adı" />
+        <div class="input-error" id="err-username"></div>
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="reg-pass" placeholder="••••••••" />
+        <div class="input-error" id="err-pass"></div>
+      </div>
+      <div class="form-group">
+        <label>Doğum Tarihi</label>
+        <input type="date" id="reg-dob" />
+        <div class="input-error" id="err-dob"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Okuduğu Okul</label>
+        <select id="reg-school">
+          <option value="">— Seçiniz —</option>
+          <optgroup label="Üniversiteler">
+            <option value="Akdeniz">Akdeniz Üniversitesi</option>
+            <option value="Belek">Antalya Belek Üniversitesi</option>
+            <option value="Bilim">Antalya Bilim Üniversitesi</option>
+            <option value="AlanyaHEP">Alanya HEP Üniversitesi</option>
+            <option value="Aladdin">Aladdin Keykubat Üniversitesi</option>
+          </optgroup>
+          <optgroup label="Liseler">
+            <option value="Lise1">Lise 1 (örnek)</option>
+          </optgroup>
+          <option value="Okumuyorum">Okumuyorum</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="group-department" style="display:none">
+        <label>Bölüm</label>
+        <select id="reg-department">
+          <option value="">— Bölüm seçiniz —</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="group-class" style="display:none">
+        <label>Sınıf</label>
+        <select id="reg-class"></select>
+      </div>
+
+      <button class="btn-primary" onclick="handleRegister()">Kayıt Ol</button>
+      <p class="auth-switch">Zaten hesabın var mı? <span onclick="showLogin()">Giriş Yap</span></p>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────────────────────────
+     MAIN APP
+───────────────────────────────────────── -->
+<div id="app-screen" class="screen">
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="user-avatar" id="topbar-avatar">A</div>
+      <div class="user-info">
+        <div class="user-name" id="topbar-name">Ömür Sarı</div>
+        <div class="user-level" id="topbar-level">🥈 Gümüş</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="coin-badge">
+        <span class="coin-icon">🪙</span>
+        <span class="coin-val" id="topbar-coin">340</span>
+      </div>
+      <div class="xp-badge">
+        <span class="xp-icon">⚡</span>
+        <span class="xp-val" id="topbar-xp">2.400 XP</span>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Tema değiştir">🌙</button>
+    </div>
+  </header>
+
+  <!-- Page Container -->
+  <main class="page-container">
+
+    <!-- ── HOME PAGE ── -->
+    <div id="page-home" class="page active">
+      <div class="page-inner">
+
+        <!-- Hero Banner -->
+        <div class="hero-banner">
+          <div class="hero-text">
+            <div class="hero-greeting">Merhaba, <strong id="hero-name">Ömür</strong> 👋</div>
+            <div class="hero-title">Bugün bir fark yarat!</div>
+          </div>
+          <div class="hero-streak">
+            <div class="streak-num">7</div>
+            <div class="streak-label">Günlük seri 🔥</div>
+          </div>
+        </div>
+
+        <!-- Stats Row -->
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-val">340</div>
+            <div class="stat-label">Coin 🪙</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">2.4K</div>
+            <div class="stat-label">XP ⚡</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val">#12</div>
+            <div class="stat-label">Sıralama 🏆</div>
+          </div>
+        </div>
+
+        <!-- Daily Tasks Preview -->
+        <div class="section-header">
+          <div class="section-title">Bugünkü Görevler</div>
+          <button class="section-link" onclick="goPage('tasks')">Tümü →</button>
+        </div>
+
+        <div class="task-preview-list">
+          <div class="task-preview-card done">
+            <div class="task-p-icon">🐾</div>
+            <div class="task-p-info">
+              <div class="task-p-name">Sokak hayvanına mama ver</div>
+              <div class="task-p-coin">+25 🪙</div>
+            </div>
+            <div class="task-p-status">✓</div>
+          </div>
+          <div class="task-preview-card pending">
+            <div class="task-p-icon">🏃</div>
+            <div class="task-p-info">
+              <div class="task-p-name">150 kal kardiyo yap</div>
+              <div class="task-p-coin">+40 🪙</div>
+            </div>
+            <div class="task-p-status">→</div>
+          </div>
+          <div class="task-preview-card locked">
+            <div class="task-p-icon">📚</div>
+            <div class="task-p-info">
+              <div class="task-p-name">Kitap oku (30 dk)</div>
+              <div class="task-p-coin">+20 🪙</div>
+            </div>
+            <div class="task-p-status">🔒</div>
+          </div>
+        </div>
+
+        <!-- Rewards Preview -->
+        <div class="section-header">
+          <div class="section-title">Öne Çıkan Ödüller</div>
+          <button class="section-link" onclick="goPage('rewards')">Tümü →</button>
+        </div>
+        <div class="rewards-preview-scroll">
+          <div class="reward-mini-card">
+            <div class="rmc-emoji">☕</div>
+            <div class="rmc-name">Luqq Cafe</div>
+            <div class="rmc-disc">%20 İndirim</div>
+            <div class="rmc-cost">150 🪙</div>
+          </div>
+          <div class="reward-mini-card">
+            <div class="rmc-emoji">🍕</div>
+            <div class="rmc-name">Pizza House</div>
+            <div class="rmc-disc">%15 İndirim</div>
+            <div class="rmc-cost">200 🪙</div>
+          </div>
+          <div class="reward-mini-card">
+            <div class="rmc-emoji">🎬</div>
+            <div class="rmc-name">CineAlanya</div>
+            <div class="rmc-disc">1 Bilet</div>
+            <div class="rmc-cost">300 🪙</div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /home -->
+
+
+    <!-- ── TASKS PAGE ── -->
+    <div id="page-tasks" class="page">
+      <div class="page-inner">
+        <div class="page-header">
+          <div class="ph-title">Görevler</div>
+          <div class="ph-sub">Günlük yenilenir · <span id="task-timer">12:34:56</span></div>
+        </div>
+
+        <!-- Tab -->
+        <div class="tab-row">
+          <button class="tab-btn active" onclick="switchTab(this,'daily')">Günlük</button>
+          <button class="tab-btn" onclick="switchTab(this,'level')">Seviye</button>
+        </div>
+
+        <!-- Daily Tasks -->
+        <div id="tab-daily" class="tab-content active">
+          <div class="task-card" onclick="openTaskModal(this)" data-status="pending">
+            <div class="tc-left">
+              <div class="tc-icon">🐾</div>
+              <div class="tc-info">
+                <div class="tc-name">Sokak hayvanına mama ver</div>
+                <div class="tc-desc">Fotoğraf çekerek kanıtla</div>
+                <div class="tc-reward"><span class="coin-pill">+25 🪙</span></div>
+              </div>
+            </div>
+            <div class="tc-right">
+              <div class="tc-badge pending">Bekliyor</div>
+            </div>
+          </div>
+
+          <div class="task-card" onclick="openTaskModal(this)" data-status="review">
+            <div class="tc-left">
+              <div class="tc-icon">🏃</div>
+              <div class="tc-info">
+                <div class="tc-name">150 kal kardiyo yap</div>
+                <div class="tc-desc">Fitness uygulaması ekranı</div>
+                <div class="tc-reward"><span class="coin-pill">+40 🪙</span></div>
+              </div>
+            </div>
+            <div class="tc-right">
+              <div class="tc-badge review">İnceleniyor</div>
+            </div>
+          </div>
+
+          <div class="task-card" onclick="openTaskModal(this)" data-status="done">
+            <div class="tc-left">
+              <div class="tc-icon">♻️</div>
+              <div class="tc-info">
+                <div class="tc-name">Geri dönüşüm yap</div>
+                <div class="tc-desc">Çöp kutusuna atarken çek</div>
+                <div class="tc-reward"><span class="coin-pill">+30 🪙</span></div>
+              </div>
+            </div>
+            <div class="tc-right">
+              <div class="tc-badge done">Onaylandı ✓</div>
+            </div>
+          </div>
+
+          <div class="task-card" onclick="openTaskModal(this)" data-status="pending">
+            <div class="tc-left">
+              <div class="tc-icon">📚</div>
+              <div class="tc-info">
+                <div class="tc-name">30 dk kitap oku</div>
+                <div class="tc-desc">Kitap sayfasını fotoğrafla</div>
+                <div class="tc-reward"><span class="coin-pill">+20 🪙</span></div>
+              </div>
+            </div>
+            <div class="tc-right">
+              <div class="tc-badge pending">Bekliyor</div>
+            </div>
+          </div>
+
+          <div class="task-card" onclick="openTaskModal(this)" data-status="pending">
+            <div class="tc-left">
+              <div class="tc-icon">🌱</div>
+              <div class="tc-info">
+                <div class="tc-name">Çiçek/bitki sula</div>
+                <div class="tc-desc">Sulama anını yakala</div>
+                <div class="tc-reward"><span class="coin-pill">+15 🪙</span></div>
+              </div>
+            </div>
+            <div class="tc-right">
+              <div class="tc-badge pending">Bekliyor</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Level Tasks -->
+        <div id="tab-level" class="tab-content">
+          <div class="task-card" onclick="openTaskModal(this)" data-status="pending">
+            <div class="tc-left">
+              <div class="tc-icon">🎯</div>
+              <div class="tc-info">
+                <div class="tc-name">7 günlük seri tamamla</div>
+                <div class="tc-desc">Üst üste 7 gün görev yap</div>
+                <div class="tc-reward"><span class="xp-pill">+500 ⚡ XP</span></div>
+              </div>
+            </div>
+            <div class="tc-right progress-wrap">
+              <div class="mini-progress">
+                <div class="mini-fill" style="width:71%"></div>
+              </div>
+              <div class="mini-label">5/7</div>
+            </div>
+          </div>
+
+          <div class="task-card" onclick="openTaskModal(this)" data-status="pending">
+            <div class="tc-left">
+              <div class="tc-icon">🏆</div>
+              <div class="tc-info">
+                <div class="tc-name">10 görev tamamla</div>
+                <div class="tc-desc">Toplam görev sayısı</div>
+                <div class="tc-reward"><span class="xp-pill">+300 ⚡ XP</span></div>
+              </div>
+            </div>
+            <div class="tc-right progress-wrap">
+              <div class="mini-progress">
+                <div class="mini-fill" style="width:80%"></div>
+              </div>
+              <div class="mini-label">8/10</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /tasks -->
+
+
+    <!-- ── REWARDS PAGE ── -->
+    <div id="page-rewards" class="page">
+      <div class="page-inner">
+        <div class="page-header">
+          <div class="ph-title">Ödüller</div>
+          <div class="ph-sub">Alanya'da anlaşmalı mekanlar</div>
+        </div>
+
+        <div class="coin-status-bar">
+          <div class="csb-left">
+            <div class="csb-label">Mevcut Coin</div>
+            <div class="csb-val">340 🪙</div>
+          </div>
+          <div class="csb-right">
+            <div class="csb-circle">
+              <svg viewBox="0 0 36 36">
+                <circle class="bg-circle" cx="18" cy="18" r="15.9"/>
+                <circle class="fg-circle" cx="18" cy="18" r="15.9" stroke-dasharray="68 32"/>
+              </svg>
+              <span>68%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="rewards-grid">
+
+          <div class="reward-card unlocked" onclick="openRewardModal(this)" data-name="Luqq Cafe" data-disc="%20 İndirim" data-cost="150" data-emoji="☕">
+            <div class="rc-top">
+              <div class="rc-emoji">☕</div>
+              <div class="rc-badge unlocked-badge">Kullanılabilir</div>
+            </div>
+            <div class="rc-name">Luqq Cafe</div>
+            <div class="rc-disc">%20 İndirim</div>
+            <div class="rc-cost">150 🪙</div>
+          </div>
+
+          <div class="reward-card unlocked" onclick="openRewardModal(this)" data-name="Pizza House" data-disc="%15 İndirim" data-cost="200" data-emoji="🍕">
+            <div class="rc-top">
+              <div class="rc-emoji">🍕</div>
+              <div class="rc-badge unlocked-badge">Kullanılabilir</div>
+            </div>
+            <div class="rc-name">Pizza House</div>
+            <div class="rc-disc">%15 İndirim</div>
+            <div class="rc-cost">200 🪙</div>
+          </div>
+
+          <div class="reward-card locked" data-name="CineAlanya" data-disc="1 Bilet" data-cost="300" data-emoji="🎬">
+            <div class="rc-top">
+              <div class="rc-emoji">🎬</div>
+              <div class="rc-badge locked-badge">300 🪙 Gerekli</div>
+            </div>
+            <div class="rc-name">CineAlanya</div>
+            <div class="rc-disc">1 Ücretsiz Bilet</div>
+            <div class="rc-cost rc-locked">300 🪙</div>
+            <div class="lock-overlay">🔒</div>
+          </div>
+
+          <div class="reward-card locked" data-name="Alanya Spor" data-disc="1 Günlük" data-cost="250" data-emoji="💪">
+            <div class="rc-top">
+              <div class="rc-emoji">💪</div>
+              <div class="rc-badge locked-badge">250 🪙 Gerekli</div>
+            </div>
+            <div class="rc-name">Alanya Spor</div>
+            <div class="rc-disc">1 Günlük Üyelik</div>
+            <div class="rc-cost rc-locked">250 🪙</div>
+            <div class="lock-overlay">🔒</div>
+          </div>
+
+        </div>
+      </div>
+    </div><!-- /rewards -->
+
+
+    <!-- ── LEADERBOARD PAGE ── -->
+    <div id="page-leaderboard" class="page">
+      <div class="page-inner">
+        <div class="page-header">
+          <div class="ph-title">Sıralama</div>
+          <div class="ph-sub">Alanya geneli · Bu hafta</div>
+        </div>
+
+        <!-- Top 3 Podium -->
+        <div class="podium">
+          <div class="podium-item second">
+            <div class="pod-avatar">M</div>
+            <div class="pod-name">Merve K.</div>
+            <div class="pod-xp">3.100 XP</div>
+            <div class="pod-rank">2</div>
+          </div>
+          <div class="podium-item first">
+            <div class="pod-crown">👑</div>
+            <div class="pod-avatar">E</div>
+            <div class="pod-name">Emre T.</div>
+            <div class="pod-xp">4.250 XP</div>
+            <div class="pod-rank">1</div>
+          </div>
+          <div class="podium-item third">
+            <div class="pod-avatar">S</div>
+            <div class="pod-name">Selin A.</div>
+            <div class="pod-xp">2.800 XP</div>
+            <div class="pod-rank">3</div>
+          </div>
+        </div>
+
+        <!-- List -->
+        <div class="lb-list">
+          <div class="lb-row">
+            <div class="lb-pos">4</div>
+            <div class="lb-avatar">K</div>
+            <div class="lb-info">
+              <div class="lb-name">Kerem B.</div>
+              <div class="lb-level">🥇 Altın</div>
+            </div>
+            <div class="lb-xp">2.650 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-pos">5</div>
+            <div class="lb-avatar">B</div>
+            <div class="lb-info">
+              <div class="lb-name">Büşra N.</div>
+              <div class="lb-level">🥈 Gümüş</div>
+            </div>
+            <div class="lb-xp">2.500 XP</div>
+          </div>
+          <div class="lb-row highlight">
+            <div class="lb-pos">12</div>
+            <div class="lb-avatar me">A</div>
+            <div class="lb-info">
+              <div class="lb-name">Sen (Ömür Sarı)</div>
+              <div class="lb-level">🥈 Gümüş</div>
+            </div>
+            <div class="lb-xp">2.400 XP</div>
+          </div>
+          <div class="lb-row">
+            <div class="lb-pos">13</div>
+            <div class="lb-avatar">D</div>
+            <div class="lb-info">
+              <div class="lb-name">Deniz M.</div>
+              <div class="lb-level">🥉 Bronz</div>
+            </div>
+            <div class="lb-xp">2.350 XP</div>
+          </div>
+        </div>
+
+        <!-- Level Info -->
+        <div class="level-tiers">
+          <div class="tier-title">Seviye Skalası</div>
+          <div class="tier-row"><span class="tier-badge">🥉 Bronz</span><span>0 – 1.000 XP</span></div>
+          <div class="tier-row"><span class="tier-badge">🥈 Gümüş</span><span>1.001 – 3.000 XP</span></div>
+          <div class="tier-row"><span class="tier-badge">🥇 Altın</span><span>3.001 – 6.000 XP</span></div>
+          <div class="tier-row"><span class="tier-badge">💎 Elmas</span><span>6.001 + XP</span></div>
+        </div>
+
+      </div>
+    </div><!-- /leaderboard -->
+
+
+    <!-- ── ADMIN PAGE (Kurumsal) ── -->
+    <div id="page-admin" class="page">
+      <div class="page-inner">
+        <div class="page-header">
+          <div class="ph-title">Yönetici Paneli</div>
+          <div class="ph-sub">Beta admin arayüzü - sadece görünüm</div>
+        </div>
+        <div class="admin-grid">
+          <div class="admin-card">Görev Foto Onayları</div>
+          <div class="admin-card">Kullanıcı Yönetimi</div>
+          <div class="admin-card">Görev & Ödül Yönetimi</div>
+          <div class="admin-card">Ayarlar & Bildirimler</div>
+        </div>
+      </div>
+    </div><!-- /admin -->
+
+    <!-- ── PROFILE EDIT (UI only) ── -->
+    <div id="page-profile-edit" class="page">
+      <div class="page-inner">
+        <div class="page-header"><div class="ph-title">Profil Düzenle</div></div>
+        <div class="form-group"><label>Ad Soyad</label><input type="text" id="edit-name" /></div>
+        <div class="form-group"><label>E-posta</label><input type="email" id="edit-email" /></div>
+        <button class="btn-primary" onclick="showToast('Kaydedildi (demo)')">Kaydet</button>
+      </div>
+    </div>
+
+    <!-- ── NOTIFICATIONS (UI only) ── -->
+    <div id="page-notifications" class="page">
+      <div class="page-inner">
+        <div class="page-header"><div class="ph-title">Bildirimler</div></div>
+        <div class="notif-list">
+          <div class="notif-item">Admin: Yeni etkinlik eklendi.</div>
+          <div class="notif-item">Admin: Göreviniz onaylandı.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── HELP / COMPLAINT (UI only) ── -->
+    <div id="page-help" class="page">
+      <div class="page-inner">
+        <div class="page-header"><div class="ph-title">Yardım & Şikayet</div></div>
+        <div class="form-group"><label>Mesajınız</label><textarea id="help-msg" rows="6" style="width:100%;padding:12px;border-radius:12px;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font-body);box-sizing:border-box;"></textarea></div>
+        <button class="btn-primary" onclick="submitHelp()">Gönder</button>
+      </div>
+    </div>
+
+
+    <!-- ── PROFILE PAGE ── -->
+    <div id="page-profile" class="page">
+      <div class="page-inner">
+
+        <div class="profile-hero">
+          <div class="profile-avatar">A</div>
+          <div class="profile-name">Ömür Sarı</div>
+          <div class="profile-email">omur@mail.com</div>
+          <div class="profile-level-badge">🥈 Gümüş Seviye</div>
+        </div>
+
+        <!-- XP Progress -->
+        <div class="xp-progress-card">
+          <div class="xpc-header">
+            <span>Sonraki seviye: 🥇 Altın</span>
+            <span>2.400 / 3.000 XP</span>
+          </div>
+          <div class="xpc-bar">
+            <div class="xpc-fill" style="width: 80%"></div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="profile-stats">
+          <div class="ps-item">
+            <div class="ps-val">23</div>
+            <div class="ps-label">Görev</div>
+          </div>
+          <div class="ps-item">
+            <div class="ps-val">5</div>
+            <div class="ps-label">Ödül</div>
+          </div>
+          <div class="ps-item">
+            <div class="ps-val">7 🔥</div>
+            <div class="ps-label">Seri</div>
+          </div>
+          <div class="ps-item">
+            <div class="ps-val">#12</div>
+            <div class="ps-label">Sıralama</div>
+          </div>
+        </div>
+
+        <!-- Badges -->
+        <div class="section-header">
+          <div class="section-title">Rozetler</div>
+        </div>
+        <div class="badges-row">
+          <div class="badge-item earned"><span>🐾</span><span>Hayvan Dostu</span></div>
+          <div class="badge-item earned"><span>🏃</span><span>Sporcu</span></div>
+          <div class="badge-item earned"><span>♻️</span><span>Çevreci</span></div>
+          <div class="badge-item locked"><span>🌟</span><span>Efsane</span></div>
+          <div class="badge-item locked"><span>💎</span><span>Elmas</span></div>
+        </div>
+
+        <!-- Menu -->
+        <div class="profile-menu">
+          <div class="pm-item">
+              <span>⚙️</span> Hesap Ayarları
+              <span class="pm-arrow">›</span>
+          </div>
+          <div class="pm-item">
+              <span>🔔</span> Bildirimler
+              <span class="pm-arrow">›</span>
+          </div>
+          <div class="pm-item">
+              <span>❓</span> Yardım & SSS
+              <span class="pm-arrow">›</span>
+          </div>
+            <div class="pm-item logout" onclick="handleLogout()">
+            <span>🚪</span> Çıkış Yap
+            <span class="pm-arrow">›</span>
+          </div>
+        </div>
+
+      </div>
+    </div><!-- /profile -->
+
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="goPage('home')" data-page="home">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Ana Sayfa</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('tasks')" data-page="tasks">
+      <span class="nav-icon">✅</span>
+      <span class="nav-label">Görevler</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('rewards')" data-page="rewards">
+      <span class="nav-icon">🎁</span>
+      <span class="nav-label">Ödüller</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('leaderboard')" data-page="leaderboard">
+      <span class="nav-icon">🏆</span>
+      <span class="nav-label">Sıralama</span>
+    </button>
+    <button class="nav-btn" onclick="goPage('profile')" data-page="profile">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profil</span>
+    </button>
+  </nav>
+
+</div><!-- /app -->
+
+
+<!-- ─────────────────────────────────────────
+     MODALS
+───────────────────────────────────────── -->
+
+<!-- Task Upload Modal -->
+<div id="modal-task" class="modal-overlay" onclick="closeModal('modal-task')">
+  <div class="modal-box" onclick="e=>e.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modal-task')">✕</button>
+    <div class="modal-emoji" id="mt-emoji">🐾</div>
+    <div class="modal-title" id="mt-title">Sokak hayvanına mama ver</div>
+    <div class="modal-desc" id="mt-desc">Fotoğraf çekerek kanıtla</div>
+    <div class="modal-reward" id="mt-reward">+25 🪙 kazanacaksın</div>
+
+    <div id="mt-upload-section">
+      <div class="upload-area" id="upload-area" onclick="triggerUpload()">
+        <div class="upload-icon">📷</div>
+        <div class="upload-text">Fotoğraf yükle</div>
+        <div class="upload-sub">Dokunarak seç veya çek</div>
+      </div>
+      <input type="file" id="file-input" accept="image/*" capture="environment" style="display:none" onchange="handleFileUpload(this)" />
+      <img id="preview-img" class="preview-img" style="display:none" />
+      <button class="btn-primary" id="submit-btn" onclick="submitTask()" style="display:none">Görevi Gönder</button>
+    </div>
+
+    <div id="mt-done-section" style="display:none">
+      <div class="done-check">✓</div>
+      <div class="done-text">Görev incelemeye gönderildi!</div>
+      <div class="done-sub">Admin onayladığında coin hesabına yüklenir.</div>
+    </div>
+
+    <div id="mt-approved-section" style="display:none">
+      <div class="approved-badge">🎉</div>
+      <div class="done-text">Görev Onaylandı!</div>
+      <div class="done-sub">Coin hesabına eklendi.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Reward Use Modal -->
+<div id="modal-reward" class="modal-overlay" onclick="closeModal('modal-reward')">
+  <div class="modal-box" onclick="e=>e.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modal-reward')">✕</button>
+    <div class="modal-emoji" id="mr-emoji">☕</div>
+    <div class="modal-title" id="mr-name">Luqq Cafe</div>
+    <div class="modal-desc" id="mr-disc">%20 İndirim</div>
+    <div class="modal-reward" id="mr-cost">150 🪙 harcanacak</div>
+
+    <div id="mr-main">
+      <p class="reward-modal-info">Ödülü kullanmak için kasadaki QR kodu okutun.</p>
+      <button class="btn-primary" onclick="openCamera()">📷 Kamerayı Aç & QR Oku</button>
+    </div>
+
+    <div id="mr-success" style="display:none">
+      <div class="success-anim">🎉</div>
+      <div class="done-text">Tebrikler! Ödülün kazanıldı!</div>
+      <div class="done-sub">Coin hesabından düşüldü.</div>
+      <button class="btn-secondary" onclick="closeModal('modal-reward')">Tamam</button>
+    </div>
+  </div>
+</div>
+
+<!-- Camera Overlay (simulated QR) -->
+<div id="camera-overlay" class="camera-overlay" style="display:none">
+  <div class="cam-header">
+    <button onclick="closeCamera()">✕ İptal</button>
+    <span>QR Kodu Okut</span>
+  </div>
+  <div class="cam-body">
+    <div class="cam-frame">
+      <div class="scan-line"></div>
+    </div>
+    <p class="cam-hint">Kasadaki QR koda kamerayı tut</p>
+    <button class="btn-primary cam-simulate" onclick="simulateQR()">QR Okundu (Test)</button>
+  </div>
+</div>
+
+
+<script src="app.js"></script>
+</body>
+</html>
